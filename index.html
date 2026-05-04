@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart India Travel Assistant – AI-powered day-wise itinerary planner for Indian budget travelers." />
+  <title>Smart India Travel Assistant 🇮🇳</title>
+
+  <!-- Google Fonts: Outfit for headings, Inter for body -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       HEADER / HERO SECTION
+  ============================================================ -->
+  <header class="hero" id="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="logo-badge">🇮🇳 AI Powered</div>
+      <h1 class="hero-title">Smart India<br /><span class="gradient-text">Travel Assistant</span></h1>
+      <p class="hero-subtitle">Plan your perfect Indian adventure with AI — budgets, itineraries & hidden gems, all in one place.</p>
+    </div>
+    <!-- Floating decorative orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </header>
+
+  <!-- ============================================================
+       MAIN APP CONTAINER
+  ============================================================ -->
+  <main class="container" id="main-container">
+
+    <!-- ── SEARCH / INPUT CARD ─────────────────────────────────── -->
+    <section class="card search-card" id="search-section" aria-label="Trip Planner Input">
+      <div class="card-header">
+        <span class="card-icon">✈️</span>
+        <h2>Plan Your Trip</h2>
+      </div>
+
+      <!-- City Search -->
+      <div class="form-group">
+        <label for="city-input">🗺️ Destination City</label>
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="city-input"
+            placeholder="e.g. Jaipur, Goa, Varanasi, Manali…"
+            autocomplete="off"
+            aria-label="Enter destination city"
+          />
+          <span class="input-icon">📍</span>
+        </div>
+        <!-- Autocomplete dropdown -->
+        <ul class="suggestions-list" id="suggestions-list" role="listbox" aria-label="City suggestions"></ul>
+      </div>
+
+      <!-- Budget & Days row -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="budget-input">💰 Total Budget (₹)</label>
+          <div class="input-wrapper">
+            <input
+              type="number"
+              id="budget-input"
+              placeholder="e.g. 15000"
+              min="500"
+              step="500"
+              aria-label="Total budget in rupees"
+            />
+            <span class="input-icon">₹</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="days-input">📅 Number of Days</label>
+          <div class="input-wrapper">
+            <input
+              type="number"
+              id="days-input"
+              placeholder="e.g. 3"
+              min="1"
+              max="14"
+              aria-label="Number of travel days"
+            />
+            <span class="input-icon">🌙</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Travel Style chips -->
+      <div class="form-group">
+        <label>🎒 Travel Style</label>
+        <div class="chip-group" id="travel-style-group" role="group" aria-label="Select travel style">
+          <button class="chip active" data-style="budget" type="button">🏕️ Budget</button>
+          <button class="chip" data-style="comfort" type="button">🏨 Comfort</button>
+          <button class="chip" data-style="luxury" type="button">💎 Luxury</button>
+          <button class="chip" data-style="adventure" type="button">🧗 Adventure</button>
+        </div>
+      </div>
+
+      <!-- API Key inputs (collapsible) -->
+      <details class="api-details" id="api-details">
+        <summary>🔑 Configure API Keys <span class="badge-optional">Optional – needed for AI</span></summary>
+        <div class="api-fields">
+          <div class="form-group">
+            <label for="openai-key">OpenAI API Key</label>
+            <input type="password" id="openai-key" placeholder="sk-…" aria-label="OpenAI API key" />
+          </div>
+          <div class="form-group">
+            <label for="unsplash-key">Unsplash Access Key</label>
+            <input type="password" id="unsplash-key" placeholder="Your Unsplash access key" aria-label="Unsplash API key" />
+          </div>
+          <p class="api-note">⚠️ Keys are stored only in your browser session and never sent anywhere else.</p>
+        </div>
+      </details>
+
+      <!-- CTA Button -->
+      <button class="btn-primary" id="plan-btn" type="button" aria-label="Generate travel itinerary">
+        <span class="btn-text">✨ Generate My Itinerary</span>
+        <span class="btn-loader hidden" aria-hidden="true"></span>
+      </button>
+
+      <!-- Error message area -->
+      <div class="error-msg hidden" id="error-msg" role="alert"></div>
+    </section>
+
+    <!-- ── RESULTS AREA (hidden until generated) ───────────────── -->
+    <div id="results-area" class="hidden">
+
+      <!-- City Hero Image -->
+      <section class="city-hero-card card" id="city-hero-section" aria-label="City image">
+        <div class="city-img-wrapper">
+          <img id="city-img" src="" alt="City photo" loading="lazy" />
+          <div class="city-img-overlay">
+            <h2 id="city-hero-name" class="city-hero-name"></h2>
+            <p id="city-hero-tagline" class="city-hero-tagline"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Budget Breakdown -->
+      <section class="card" id="budget-section" aria-label="Budget breakdown">
+        <div class="card-header">
+          <span class="card-icon">💸</span>
+          <h2>Budget Breakdown</h2>
+        </div>
+        <div class="budget-grid" id="budget-grid">
+          <!-- Injected by JS -->
+        </div>
+        <div class="budget-total-bar">
+          <span>Total Estimated Spend</span>
+          <span id="budget-total-value" class="budget-total-amt"></span>
+        </div>
+      </section>
+
+      <!-- Day-wise Itinerary -->
+      <section class="card" id="itinerary-section" aria-label="Day-wise itinerary">
+        <div class="card-header">
+          <span class="card-icon">🗓️</span>
+          <h2>Day-wise Itinerary</h2>
+        </div>
+        <div id="itinerary-container">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- Top 5 Places -->
+      <section class="card" id="places-section" aria-label="Top places to visit">
+        <div class="card-header">
+          <span class="card-icon">📸</span>
+          <h2>Top 5 Places to Visit</h2>
+        </div>
+        <div class="places-grid" id="places-grid">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- Hidden Gems -->
+      <section class="card" id="gems-section" aria-label="Hidden gems">
+        <div class="card-header">
+          <span class="card-icon">💎</span>
+          <h2>Hidden Gems</h2>
+          <span class="badge-new">Off the beaten path</span>
+        </div>
+        <div class="gems-list" id="gems-list">
+          <!-- Injected by JS -->
+        </div>
+      </section>
+
+      <!-- Trip Summary Card (shareable) -->
+      <section class="card summary-card" id="summary-card" aria-label="Trip summary">
+        <div class="summary-watermark">🇮🇳</div>
+        <div class="card-header">
+          <span class="card-icon">🧳</span>
+          <h2>Trip Summary</h2>
+        </div>
+        <div class="summary-body" id="summary-body">
+          <!-- Injected by JS -->
+        </div>
+        <div class="summary-actions">
+          <button class="btn-secondary" id="screenshot-btn" type="button" aria-label="Download trip summary as image">
+            📷 Save as Image
+          </button>
+          <button class="btn-secondary" id="share-btn" type="button" aria-label="Share trip summary">
+            🔗 Share Trip
+          </button>
+          <button class="btn-secondary" id="reset-btn" type="button" aria-label="Plan another trip">
+            🔄 Plan Another
+          </button>
+        </div>
+      </section>
+
+    </div><!-- /#results-area -->
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="site-footer">
+    <p>Made with ❤️ for Indian Budget Travelers &nbsp;|&nbsp; Powered by OpenAI &amp; Unsplash</p>
+  </footer>
+
+  <!-- html2canvas for screenshot feature (loaded from CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+  <!-- Main application script -->
+  <script src="js/app.js" defer></script>
+
+</body>
+</html>
